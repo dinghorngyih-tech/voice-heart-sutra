@@ -43,9 +43,9 @@ const VALID_FONTS = new Set(['chenyuluoyan', 'lxgw', 'kaiti', 'serif']);
 
 const AMBIENT_CYCLE = ['off', 'rain', 'bowl'];
 const AMBIENT_LABELS = {
-  off: '環境音：靜音',
-  rain: '環境音：遠寺雨聲',
-  bowl: '環境音：低頻頌缽'
+  off: '靜音',
+  rain: '遠寺雨聲',
+  bowl: '低頻頌缽'
 };
 
 const PRESET_DEDICATION = '願以此功德，普及於一切，我等與眾生，皆共成佛道。';
@@ -73,6 +73,7 @@ let lastCompletionDurationSec = 0;
 const el = {
   sutraSelect: document.getElementById('sutraSelect'),
   fontSelect: document.getElementById('fontSelect'),
+  btnToggleTheme: document.getElementById('btnToggleTheme'),
   btnToggleLayout: document.getElementById('btnToggleLayout'),
   btnToggleZhuyin: document.getElementById('btnToggleZhuyin'),
   btnToggleAmbient: document.getElementById('btnToggleAmbient'),
@@ -140,7 +141,8 @@ function createDefaultState() {
       sutraId: 'heart',
       layoutMode: defaultLayout,
       showZhuyin: false,
-      fontFamily: 'chenyuluoyan'
+      fontFamily: 'kaiti',
+      themeMode: 'light'
     },
     progress,
     records: []
@@ -166,7 +168,8 @@ function validateAndSanitizeState(raw) {
   const sutraId = SUTRA_MAP[rawSettings.sutraId] ? rawSettings.sutraId : 'heart';
   const layoutMode = rawSettings.layoutMode === 'horizontal' ? 'horizontal' : 'vertical';
   const showZhuyin = Boolean(rawSettings.showZhuyin);
-  const fontFamily = VALID_FONTS.has(rawSettings.fontFamily) ? rawSettings.fontFamily : 'chenyuluoyan';
+  const fontFamily = VALID_FONTS.has(rawSettings.fontFamily) ? rawSettings.fontFamily : 'kaiti';
+  const themeMode = rawSettings.themeMode === 'dark' ? 'dark' : 'light';
 
   const rawProgress = raw.progress && typeof raw.progress === 'object' ? raw.progress : {};
   const progress = {};
@@ -187,7 +190,7 @@ function validateAndSanitizeState(raw) {
     schemaVersion: SCHEMA_VERSION,
     revision,
     updatedAt,
-    settings: { sutraId, layoutMode, showZhuyin, fontFamily },
+    settings: { sutraId, layoutMode, showZhuyin, fontFamily, themeMode },
     progress,
     records
   };
@@ -245,15 +248,35 @@ function setCursor(nextCursor) {
   updateCursorVisuals();
 }
 
+function applyThemeMode() {
+  const isDark = state.settings.themeMode === 'dark';
+  if (isDark) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+  }
+  if (el.btnToggleTheme) {
+    el.btnToggleTheme.textContent = isDark ? '淺色模式' : '深色模式';
+    el.btnToggleTheme.setAttribute('aria-pressed', String(isDark));
+  }
+}
+
+function toggleThemeMode() {
+  state.settings.themeMode = state.settings.themeMode === 'dark' ? 'light' : 'dark';
+  saveState();
+  applyThemeMode();
+}
+
 function renderSutraPaper() {
   clearElement(el.sutraPaper);
   charElements = [];
 
   const activeFont = VALID_FONTS.has(state.settings.fontFamily)
     ? state.settings.fontFamily
-    : 'chenyuluoyan';
+    : 'kaiti';
   el.sutraPaper.dataset.font = activeFont;
   if (el.fontSelect) el.fontSelect.value = activeFont;
+  applyThemeMode();
   el.sutraPaper.classList.toggle('mode-vertical', state.settings.layoutMode === 'vertical');
   el.sutraPaper.classList.toggle('mode-horizontal', state.settings.layoutMode === 'horizontal');
   el.sutraTitleLabel.textContent = currentSutra.title;
@@ -867,6 +890,10 @@ function bindEvents() {
       saveState();
       showToast(`已切換字體：${el.fontSelect.options[el.fontSelect.selectedIndex].textContent}`);
     });
+  }
+
+  if (el.btnToggleTheme) {
+    el.btnToggleTheme.addEventListener('click', toggleThemeMode);
   }
 
   el.btnToggleLayout.addEventListener('click', () => {

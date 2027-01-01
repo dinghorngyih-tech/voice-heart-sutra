@@ -24,8 +24,91 @@
   --font-lxgw: "LXGW WenKai TC", "DFKai-SB", "BiauKai", "Kaiti TC", serif;
   --font-kaiti: "DFKai-SB", "BiauKai", "Kaiti TC", "STKaiti", "LXGW WenKai TC", serif;
   --font-serif: "Noto Serif TC", "PMingLiU", "MingLiU", "Songti TC", serif;
-  --font-calligraphy: var(--font-chenyuluoyan);
+  --font-calligraphy: var(--font-kaiti);
   --font-ui: "LXGW WenKai TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+
+/* 深色模式（暖墨夜間護眼配色） */
+[data-theme="dark"] {
+  --paper-bg: #181512;
+  --paper-surface: #231F1B;
+  --paper-card: #2B2621;
+  --ink-main: #EFE7D8;
+  --ink-soft: #B9AB95;
+  --ink-faint: rgba(239, 231, 216, 0.28);
+  --seal-red: #C65A4C;
+  --gold-accent: #D7A857;
+  --gold-glow: rgba(226, 179, 90, 0.5);
+  --wusilan-line: rgba(215, 168, 87, 0.22);
+  --border-soft: rgba(215, 195, 165, 0.22);
+  --shadow-paper: 0 12px 34px rgba(0, 0, 0, 0.48);
+}
+
+[data-theme="dark"] body {
+  background-color: var(--paper-bg);
+  background-image:
+    radial-gradient(rgba(215, 168, 87, 0.06) 1px, transparent 0),
+    linear-gradient(160deg, #1E1A16 0%, #181512 55%, #12100E 100%);
+}
+
+[data-theme="dark"] .topbar {
+  background: rgba(35, 31, 27, 0.9);
+}
+
+[data-theme="dark"] .tool-btn:hover,
+[data-theme="dark"] .tool-select:hover {
+  background: #352F28;
+}
+
+[data-theme="dark"] .tool-btn[aria-pressed="true"] {
+  background: #3F3320;
+  border-color: var(--gold-accent);
+  color: #F2D398;
+}
+
+[data-theme="dark"] .sutra-paper {
+  background: linear-gradient(180deg, #25211C 0%, #1F1B17 100%);
+  border-color: rgba(198, 90, 76, 0.42);
+  box-shadow: var(--shadow-paper), inset 0 0 0 6px #231F1B, inset 0 0 0 7px rgba(198, 90, 76, 0.25);
+}
+
+[data-theme="dark"] .sutra-paper.mode-vertical {
+  background-image:
+    repeating-linear-gradient(
+      to left,
+      var(--wusilan-line) 0,
+      var(--wusilan-line) 1px,
+      transparent 1px,
+      transparent 2.35em
+    ),
+    linear-gradient(180deg, #25211C 0%, #1F1B17 100%);
+}
+
+[data-theme="dark"] .char-current {
+  color: #F2CA7B;
+}
+
+[data-theme="dark"] .transcript-panel {
+  background: rgba(43, 38, 33, 0.92);
+}
+
+[data-theme="dark"] .thumb-bar {
+  background: linear-gradient(180deg, rgba(24, 21, 18, 0) 0%, rgba(24, 21, 18, 0.92) 30%, rgba(24, 21, 18, 0.98) 100%);
+}
+
+[data-theme="dark"] .modal-actions {
+  background: rgba(24, 21, 18, 0.42);
+}
+
+[data-theme="dark"] .sync-badge,
+[data-theme="dark"] .user-pill {
+  background: #352F28;
+  color: var(--ink-main);
+}
+
+[data-theme="dark"] .toast {
+  background: rgba(239, 231, 216, 0.95);
+  color: #1E1A16;
 }
 
 *,

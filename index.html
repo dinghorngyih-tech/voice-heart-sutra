@@ -7,7 +7,7 @@
         content="default-src 'self'; manifest-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com; img-src 'self' data: blob: https://*.googleusercontent.com;" />
   <meta name="theme-color" content="#F7F2E7" />
   <meta name="description" content="以語音引導、宣紙烏絲欄手寫體驗抄寫心經與普門品偈頌，支援離線本機儲存與 Firebase 雲端同步。" />
-  <title>語音手寫心經</title>
+  <title>語音轉經文</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,7 +21,7 @@
       <div class="brand-group">
         <span class="brand-seal" aria-hidden="true">心</span>
         <div>
-          <h1 class="brand-title">語音手寫心經</h1>
+          <h1 class="brand-title">語音轉經文</h1>
           <p id="statusSubtitle" class="brand-subtitle">靜心啟念，字字相隨</p>
         </div>
       </div>
@@ -41,11 +41,15 @@
 
         <label class="sr-only" for="fontSelect">選擇字體</label>
         <select id="fontSelect" class="tool-select" aria-label="選擇字體">
+          <option value="kaiti" selected>標楷體</option>
           <option value="chenyuluoyan">辰宇落雁體</option>
           <option value="lxgw">霞鶩文楷</option>
-          <option value="kaiti">標楷體</option>
           <option value="serif">思源明體</option>
         </select>
+
+        <button id="btnToggleTheme" type="button" class="tool-btn" aria-pressed="false">
+          深色模式
+        </button>
 
         <button id="btnToggleLayout" type="button" class="tool-btn" aria-pressed="true">
           烏絲欄直書
@@ -54,7 +58,7 @@
           注音
         </button>
         <button id="btnToggleAmbient" type="button" class="tool-btn" aria-pressed="false">
-          環境音：靜音
+          靜音
         </button>
         <button id="btnResetProgress" type="button" class="tool-btn tool-btn-subtle">
           重新開始本篇
@@ -85,8 +89,8 @@
       <article id="sutraPaper" class="sutra-paper mode-vertical" aria-live="polite"></article>
     </main>
 
-    <!-- 可收合逐字檔面板 -->
-    <details id="transcriptPanel" class="transcript-panel">
+    <!-- 可收合逐字檔面板（預設展開） -->
+    <details id="transcriptPanel" class="transcript-panel" open>
       <summary class="transcript-summary">語音辨識逐字檔（點擊展開／收合）</summary>
       <div class="transcript-body">
         <p id="transcriptStatus" class="transcript-meta">尚未開始收音</p>

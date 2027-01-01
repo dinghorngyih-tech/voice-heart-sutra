@@ -78,7 +78,7 @@ export async function exportInkImage(options) {
     kaiti: '"DFKai-SB", "BiauKai", "Kaiti TC", "STKaiti", "LXGW WenKai TC", serif',
     serif: '"Noto Serif TC", "PMingLiU", "MingLiU", "Songti TC", serif'
   };
-  const fontStack = fontStacks[options.fontFamily] || fontStacks.chenyuluoyan;
+  const fontStack = fontStacks[options.fontFamily] || fontStacks.kaiti;
 
   // 1. 宣紙漸層底色
   const bg = ctx.createLinearGradient(0, 0, width, height);
