@@ -71,6 +71,7 @@ let lastCompletionDurationSec = 0;
 
 // DOM 參照
 const el = {
+  appShell: document.querySelector('.app-shell'),
   sutraSelect: document.getElementById('sutraSelect'),
   fontSelect: document.getElementById('fontSelect'),
   btnToggleTheme: document.getElementById('btnToggleTheme'),
@@ -464,6 +465,12 @@ function processSpokenChunk(delta) {
   return advancedCount;
 }
 
+function setFocusMode(enabled) {
+  if (el.appShell) {
+    el.appShell.classList.toggle('is-focus-mode', Boolean(enabled));
+  }
+}
+
 function setRecordButtonState(mode, labelText) {
   el.btnRecord.dataset.state = mode;
   el.recordBtnLabel.textContent = labelText;
@@ -543,6 +550,7 @@ function setupRecognition() {
     isListening = true;
     lastSpeechErrorCode = '';
     lastInterimText = '';
+    setFocusMode(true);
     setRecordButtonState('listening', '正在聆聽誦經…（點擊停止）');
     el.transcriptStatus.textContent = '收音中（zh-TW，已啟用增量防重複比對）';
     el.statusSubtitle.textContent = '語音引導進行中';
@@ -593,6 +601,7 @@ function setupRecognition() {
     lastInterimText = '';
     clearAutoRestartTimer();
     setRecordButtonState('error', info.btn);
+    setFocusMode(false);
     el.transcriptStatus.textContent = `語音辨識狀態：${code} — ${info.detail}`;
     el.statusSubtitle.textContent = info.btn;
     showToast(info.detail);
@@ -615,6 +624,7 @@ function setupRecognition() {
     }
 
     if (el.btnRecord.dataset.state !== 'error') {
+      setFocusMode(false);
       setRecordButtonState('idle', '開始語音引導');
       el.transcriptStatus.textContent = '已停止收音';
       el.statusSubtitle.textContent = '靜心啟念，字字相隨';
@@ -676,6 +686,7 @@ function stopRecognition() {
   }
   isListening = false;
   lastInterimText = '';
+  setFocusMode(false);
   releaseWakeLock();
 }
 
@@ -853,6 +864,21 @@ function updateAuthUI(user, info = {}) {
   }
 }
 
+function formatAuthError(err) {
+  const code = err && err.code ? err.code : '';
+  const map = {
+    'auth/popup-blocked': '登入視窗被瀏覽器封鎖，請允許彈出視窗後重試。',
+    'auth/popup-closed-by-user': '已取消 Google 登入視窗。',
+    'auth/unauthorized-domain': '此網域尚未加入 Firebase Authentication 授權網域。',
+    'auth/network-request-failed': '網路連線失敗，請確認連線後再試。',
+    'auth/invalid-credential': 'Email 或密碼不正確。',
+    'auth/email-already-in-use': '此 Email 已註冊，請改用「Email 登入」。',
+    'auth/weak-password': '密碼強度不足，請輸入至少 6 碼。',
+    'auth/operation-not-allowed': '尚未在 Firebase Console 啟用此登入方式。'
+  };
+  return map[code] || (err && err.message ? err.message : '請稍後再試');
+}
+
 async function syncWithCloud() {
   if (!getCurrentUser()) return;
   try {
@@ -995,7 +1021,7 @@ function bindEvents() {
       el.authFeedback.textContent = 'Google 登入成功，正在同步…';
       await syncWithCloud();
     } catch (err) {
-      el.authFeedback.textContent = `登入失敗：${err.message || '請稍後再試'}`;
+      el.authFeedback.textContent = `登入失敗：${formatAuthError(err)}`;
     }
   });
 
@@ -1005,7 +1031,7 @@ function bindEvents() {
       el.authFeedback.textContent = '登入成功，正在同步…';
       await syncWithCloud();
     } catch (err) {
-      el.authFeedback.textContent = `登入失敗：${err.message || '帳號或密碼錯誤'}`;
+      el.authFeedback.textContent = `登入失敗：${formatAuthError(err)}`;
     }
   });
 
@@ -1015,7 +1041,7 @@ function bindEvents() {
       el.authFeedback.textContent = '註冊成功，已自動登入。';
       await syncWithCloud();
     } catch (err) {
-      el.authFeedback.textContent = `註冊失敗：${err.message || '請確認 Email 與密碼格式'}`;
+      el.authFeedback.textContent = `註冊失敗：${formatAuthError(err)}`;
     }
   });
 

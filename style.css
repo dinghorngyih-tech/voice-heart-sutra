@@ -150,6 +150,24 @@ body {
   padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
 }
 
+/* 專注模式（進入語音引導後隱藏頂部品牌與工具列，呈現最精簡版面） */
+.app-shell.is-focus-mode .topbar {
+  display: none;
+}
+
+.app-shell.is-focus-mode .progress-bar-wrap {
+  margin-top: 8px;
+}
+
+.app-shell.is-focus-mode .sutra-translator {
+  display: none;
+}
+
+.app-shell.is-focus-mode .sutra-paper.mode-vertical,
+.app-shell.is-focus-mode .sutra-paper.mode-horizontal {
+  max-height: 76dvh;
+}
+
 /* 頂部工具列 */
 .topbar {
   display: flex;
@@ -488,22 +506,10 @@ body {
   padding: 10px 16px;
   font-size: 13px;
   color: var(--ink-soft);
-  cursor: pointer;
-  user-select: none;
-  list-style: none;
-}
-
-.transcript-summary::-webkit-details-marker {
-  display: none;
 }
 
 .transcript-title {
   flex-shrink: 0;
-}
-
-.transcript-body {
-  padding: 8px 16px 12px;
-  border-top: 1px dashed var(--border-soft);
 }
 
 .transcript-meta {
@@ -516,11 +522,16 @@ body {
 
 .transcript-text {
   margin: 0;
+  padding: 8px 16px 12px;
+  border-top: 1px dashed var(--border-soft);
   font-size: 14px;
   line-height: 1.6;
   color: var(--ink-main);
-  min-height: 22px;
   word-break: break-word;
+}
+
+.transcript-text:empty {
+  display: none;
 }
 
 /* 底部大拇指控制列 */

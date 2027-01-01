@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; manifest-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com; img-src 'self' data: blob: https://*.googleusercontent.com;" />
+        content="default-src 'self'; manifest-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.gstatic.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; img-src 'self' data: blob: https://*.googleusercontent.com;" />
   <meta name="theme-color" content="#F7F2E7" />
   <meta name="description" content="以語音引導、宣紙烏絲欄手寫體驗抄寫心經與普門品偈頌，支援離線本機儲存與 Firebase 雲端同步。" />
   <title>語音轉經文</title>
@@ -93,16 +93,14 @@
       <article id="sutraPaper" class="sutra-paper mode-vertical" aria-live="polite"></article>
     </main>
 
-    <!-- 可收合逐字檔面板（預設展開） -->
-    <details id="transcriptPanel" class="transcript-panel" open>
-      <summary class="transcript-summary">
+    <!-- 語音辨識逐字檔狀態列（無辨識文字時不顯示下方空白欄） -->
+    <section id="transcriptPanel" class="transcript-panel" aria-label="語音辨識逐字檔">
+      <div class="transcript-summary">
         <span class="transcript-title">語音辨識逐字檔</span>
         <span id="transcriptStatus" class="transcript-meta">尚未開始收音</span>
-      </summary>
-      <div class="transcript-body">
-        <p id="transcriptText" class="transcript-text"></p>
       </div>
-    </details>
+      <p id="transcriptText" class="transcript-text"></p>
+    </section>
 
     <!-- 底部大拇指控制列 -->
     <footer class="thumb-bar" aria-label="語音與手寫控制列">
