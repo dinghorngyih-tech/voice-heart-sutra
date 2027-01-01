@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; manifest-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com; img-src 'self' data: blob: https://*.googleusercontent.com;" />
+  <meta name="theme-color" content="#F7F2E7" />
+  <meta name="description" content="以語音引導、宣紙烏絲欄手寫體驗抄寫心經與普門品偈頌，支援離線本機儲存與 Firebase 雲端同步。" />
+  <title>語音手寫心經</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部工具列 -->
+    <header class="topbar">
+      <div class="brand-group">
+        <span class="brand-seal" aria-hidden="true">心</span>
+        <div>
+          <h1 class="brand-title">語音手寫心經</h1>
+          <p id="statusSubtitle" class="brand-subtitle">靜心啟念，字字相隨</p>
+        </div>
+      </div>
+
+      <div class="toolbar" role="toolbar" aria-label="抄經工具列">
+        <label class="sr-only" for="sutraSelect">選擇經文</label>
+        <select id="sutraSelect" class="tool-select" aria-label="選擇經文">
+          <option value="heart">心經</option>
+          <option value="pumen">普門品偈</option>
+        </select>
+
+        <button id="btnToggleLayout" type="button" class="tool-btn" aria-pressed="true">
+          烏絲欄直書
+        </button>
+        <button id="btnToggleZhuyin" type="button" class="tool-btn" aria-pressed="false">
+          注音
+        </button>
+        <button id="btnToggleAmbient" type="button" class="tool-btn" aria-pressed="false">
+          環境音：靜音
+        </button>
+        <button id="btnResetProgress" type="button" class="tool-btn tool-btn-subtle">
+          重新開始本篇
+        </button>
+        <button id="btnOpenMerit" type="button" class="tool-btn">
+          功課本
+        </button>
+        <button id="btnOpenAuth" type="button" class="tool-btn tool-btn-auth">
+          雲端登入
+        </button>
+      </div>
+    </header>
+
+    <!-- 進度資訊列 -->
+    <section class="progress-bar-wrap" aria-label="抄寫進度">
+      <div class="progress-meta">
+        <span id="sutraTitleLabel" class="sutra-heading">般若波羅蜜多心經</span>
+        <span id="sutraTranslatorLabel" class="sutra-translator">唐・三藏法師玄奘譯</span>
+        <span id="progressCountLabel" class="progress-count">0 / 260 字</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </section>
+
+    <!-- 宣紙主區 -->
+    <main class="paper-stage">
+      <article id="sutraPaper" class="sutra-paper mode-vertical" aria-live="polite"></article>
+    </main>
+
+    <!-- 可收合逐字檔面板 -->
+    <details id="transcriptPanel" class="transcript-panel">
+      <summary class="transcript-summary">語音辨識逐字檔（點擊展開／收合）</summary>
+      <div class="transcript-body">
+        <p id="transcriptStatus" class="transcript-meta">尚未開始收音</p>
+        <p id="transcriptText" class="transcript-text"></p>
+      </div>
+    </details>
+
+    <!-- 底部大拇指控制列 -->
+    <footer class="thumb-bar" aria-label="語音與手寫控制列">
+      <button id="btnStepBack" type="button" class="thumb-secondary" aria-label="退回一字">
+        退一字
+      </button>
+
+      <button id="btnRecord" type="button" class="record-btn" data-state="idle" aria-live="polite">
+        <span class="record-dot" aria-hidden="true"></span>
+        <span id="recordBtnLabel" class="record-label">開始語音引導</span>
+      </button>
+
+      <button id="btnStepForward" type="button" class="thumb-secondary" aria-label="手動前進一字">
+        下一字
+      </button>
+    </footer>
+  </div>
+
+  <!-- 圓滿迴向彈窗 -->
+  <dialog id="completeDialog" class="modal-dialog" aria-labelledby="completeDialogTitle">
+    <form method="dialog" class="modal-card" id="completeForm">
+      <div class="modal-header">
+        <h2 id="completeDialogTitle" class="modal-title">圓滿迴向</h2>
+        <button type="button" class="modal-close" data-close="completeDialog" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="completeSummary" class="modal-desc"></p>
+
+        <label class="field-label" for="dedicationInput">
+          迴向語（上限 120 字）
+          <button type="button" id="btnPresetDedication" class="inline-link-btn">套用常用迴向文</button>
+        </label>
+        <textarea id="dedicationInput" class="field-textarea" maxlength="120" rows="3" placeholder="願以此功德，普及於一切，我等與眾生，皆共成佛道。"></textarea>
+
+        <label class="field-label" for="noteInput">抄經隨筆（上限 200 字）</label>
+        <textarea id="noteInput" class="field-textarea" maxlength="200" rows="3" placeholder="記下此刻的心情與體悟…"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="btnExportImage" class="tool-btn">匯出今日墨跡</button>
+        <button type="button" id="btnSaveCompletion" class="primary-btn">儲存功課紀錄</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 功課本印章牆彈窗 -->
+  <dialog id="meritDialog" class="modal-dialog" aria-labelledby="meritDialogTitle">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <h2 id="meritDialogTitle" class="modal-title">功課本印章牆</h2>
+        <button type="button" class="modal-close" data-close="meritDialog" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="merit-stats">
+          <span id="meritTotalCount">累計圓滿：0 遍</span>
+          <span id="meritSyncBadge" class="sync-badge">僅本機儲存</span>
+        </div>
+
+        <div id="stampWall" class="stamp-wall" aria-label="圓滿印章牆"></div>
+
+        <h3 class="section-subtitle">近期紀錄</h3>
+        <ul id="recordList" class="record-list"></ul>
+
+        <div class="backup-row">
+          <button type="button" id="btnExportJson" class="tool-btn">匯出 JSON 備份</button>
+          <label class="tool-btn file-btn">
+            匯入 JSON 還原
+            <input id="inputImportJson" type="file" accept="application/json,.json" hidden />
+          </label>
+          <button type="button" id="btnModalResetProgress" class="tool-btn tool-btn-subtle">
+            重新開始本篇
+          </button>
+        </div>
+        <p id="meritFeedback" class="feedback-line" aria-live="polite"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Firebase 登入彈窗 -->
+  <dialog id="authDialog" class="modal-dialog" aria-labelledby="authDialogTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="authDialogTitle" class="modal-title">雲端同步帳號</h2>
+        <button type="button" class="modal-close" data-close="authDialog" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="authStateMessage" class="modal-desc">登入後可將抄經圓滿紀錄安全同步至 Firebase 雲端。</p>
+
+        <div id="authSignedOutPanel">
+          <button type="button" id="btnGoogleSignIn" class="primary-btn full-width">
+            使用 Google 帳號登入
+          </button>
+
+          <div class="divider-line"><span>或使用 Email 登入／註冊</span></div>
+
+          <label class="field-label" for="authEmail">Email</label>
+          <input id="authEmail" type="email" class="field-input" autocomplete="email" placeholder="you@example.com" />
+
+          <label class="field-label" for="authPassword">密碼（至少 6 碼）</label>
+          <input id="authPassword" type="password" class="field-input" autocomplete="current-password" minlength="6" />
+
+          <div class="auth-btn-row">
+            <button type="button" id="btnEmailSignIn" class="tool-btn">Email 登入</button>
+            <button type="button" id="btnEmailSignUp" class="tool-btn">註冊新帳號</button>
+          </div>
+        </div>
+
+        <div id="authSignedInPanel" hidden>
+          <p id="authUserEmail" class="user-pill"></p>
+          <div class="auth-btn-row">
+            <button type="button" id="btnSyncNow" class="primary-btn">立即同步雲端</button>
+            <button type="button" id="btnSignOut" class="tool-btn">登出</button>
+          </div>
+        </div>
+
+        <p id="authFeedback" class="feedback-line" aria-live="polite"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 輕量提示 Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

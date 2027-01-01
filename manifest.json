@@ -1,0 +1,26 @@
+{
+  "name": "語音手寫心經",
+  "short_name": "語音心經",
+  "description": "以語音引導、宣紙烏絲欄手寫體驗抄寫心經與普門品偈頌",
+  "lang": "zh-Hant",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#E8E0D1",
+  "theme_color": "#F7F2E7",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='28' fill='%23F7F2E7'/%3E%3Crect x='22' y='22' width='148' height='148' rx='18' fill='%239E3A30'/%3E%3Crect x='32' y='32' width='128' height='128' rx='12' fill='none' stroke='%23F7F2E7' stroke-width='4'/%3E%3Ctext x='96' y='118' text-anchor='middle' font-size='84' font-family='serif' fill='%23F7F2E7'%3E%E5%BF%83%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='64' fill='%23F7F2E7'/%3E%3Crect x='56' y='56' width='400' height='400' rx='40' fill='%239E3A30'/%3E%3Crect x='82' y='82' width='348' height='348' rx='28' fill='none' stroke='%23F7F2E7' stroke-width='10'/%3E%3Ctext x='256' y='316' text-anchor='middle' font-size='224' font-family='serif' fill='%23F7F2E7'%3E%E5%BF%83%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model（假設資料結構）
+// ===============================================================
+//
+// 應用程式：《語音手寫心經》靜態網頁應用
+//
+// Collection: /users/{uid}/records/{recordId}
+// Document ID: 1–128 字元之紀錄識別碼
+// Fields（皆為必填，且不允許額外欄位）:
+//   - sutraId: string (1–32 chars) - 經文識別碼
+//   - completedAt: string (10–40 chars) - 用戶端完成時間（ISO 8601 字串）
+//   - dedication: string (0–120 chars) - 迴向文字
+//   - note: string (0–200 chars) - 心得或備註
+//   - durationSec: int (0–86400) - 抄寫花費秒數（上限 24 小時）
+//   - syncedAt: timestamp (must equal request.time) - 伺服器同步時間戳記
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions（共用輔助函式）
+    // ===============================================================
+
+    // 檢查使用者是否已登入
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // 檢查使用者是否為該路徑 UID 的擁有者
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    // 檢查紀錄文件 ID 長度是否合理
+    function isValidRecordId(recordId) {
+      return recordId is string &&
+        recordId.size() >= 1 &&
+        recordId.size() <= 128;
+    }
+
+    // 檢查文件是否包含所有必填欄位
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // 檢查文件是否僅包含允許的欄位（防止 Schema 污染）
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // 檢查字串欄位型別與長度範圍
+    function isValidString(val, minLen, maxLen) {
+      return val is string &&
+        val.size() >= minLen &&
+        val.size() <= maxLen;
+    }
+
+    // ===============================================================
+    // Domain Validators（領域驗證函式：create 與 update 皆須呼叫）
+    // ===============================================================
+
+    function isValidRecord(data) {
+      let allowedFields = [
+        'sutraId',
+        'completedAt',
+        'dedication',
+        'note',
+        'durationSec',
+        'syncedAt'
+      ];
+
+      return hasOnlyAllowedFields(allowedFields) &&
+        hasRequiredFields(allowedFields) &&
+        isValidString(data.sutraId, 1, 32) &&
+        isValidString(data.completedAt, 10, 40) &&
+        isValidString(data.dedication, 0, 120) &&
+        isValidString(data.note, 0, 200) &&
+        data.durationSec is int &&
+        data.durationSec >= 0 &&
+        data.durationSec <= 86400 &&
+        data.syncedAt is timestamp &&
+        data.syncedAt == request.time;
+    }
+
+    // ===============================================================
+    // Collection Rules（集合存取規則）
+    // ===============================================================
+
+    // 使用者個人抄經紀錄：僅限已登入之擁有者本人存取
+    match /users/{uid}/records/{recordId} {
+      // 允許擁有者讀取單筆紀錄或查詢個人清單
+      allow read: if isOwner(uid);
+
+      // 建立與更新皆須通過擁有者驗證、recordId 檢查與完整欄位驗證
+      allow create: if isOwner(uid) &&
+        isValidRecordId(recordId) &&
+        isValidRecord(request.resource.data);
+
+      allow update: if isOwner(uid) &&
+        isValidRecordId(recordId) &&
+        isValidRecord(request.resource.data);
+
+      // 刪除僅限擁有者本人且 recordId 合法
+      allow delete: if isOwner(uid) &&
+        isValidRecordId(recordId);
+    }
+
+    // 預設拒絕：所有未明確授權的路徑一律禁止讀寫
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
