@@ -38,6 +38,8 @@ const STORAGE_KEY = 'voice_heart_sutra_state_v2';
 const SCHEMA_VERSION = 2;
 const MAX_IMPORT_BYTES = 1024 * 1024; // 1 MB
 const MATCH_WINDOW = 2; // 往後 2 個字元（offset < 2）
+const PHRASE_RECOVERY_WINDOW = 4; // 連續兩字同時命中時允許微幅向前對齊（offset 2..3）
+const VALID_FONTS = new Set(['chenyuluoyan', 'lxgw', 'kaiti', 'serif']);
 
 const AMBIENT_CYCLE = ['off', 'rain', 'bowl'];
 const AMBIENT_LABELS = {
@@ -70,6 +72,7 @@ let lastCompletionDurationSec = 0;
 // DOM 參照
 const el = {
   sutraSelect: document.getElementById('sutraSelect'),
+  fontSelect: document.getElementById('fontSelect'),
   btnToggleLayout: document.getElementById('btnToggleLayout'),
   btnToggleZhuyin: document.getElementById('btnToggleZhuyin'),
   btnToggleAmbient: document.getElementById('btnToggleAmbient'),
@@ -125,6 +128,10 @@ const el = {
 
 function createDefaultState() {
   const defaultLayout = window.innerWidth <= 720 ? 'horizontal' : 'vertical';
+  const progress = {};
+  for (const s of SUTRA_LIST) {
+    progress[s.id] = 0;
+  }
   return {
     schemaVersion: SCHEMA_VERSION,
     revision: 1,
@@ -132,12 +139,10 @@ function createDefaultState() {
     settings: {
       sutraId: 'heart',
       layoutMode: defaultLayout,
-      showZhuyin: false
+      showZhuyin: false,
+      fontFamily: 'chenyuluoyan'
     },
-    progress: {
-      heart: 0,
-      pumen: 0
-    },
+    progress,
     records: []
   };
 }
@@ -161,6 +166,7 @@ function validateAndSanitizeState(raw) {
   const sutraId = SUTRA_MAP[rawSettings.sutraId] ? rawSettings.sutraId : 'heart';
   const layoutMode = rawSettings.layoutMode === 'horizontal' ? 'horizontal' : 'vertical';
   const showZhuyin = Boolean(rawSettings.showZhuyin);
+  const fontFamily = VALID_FONTS.has(rawSettings.fontFamily) ? rawSettings.fontFamily : 'chenyuluoyan';
 
   const rawProgress = raw.progress && typeof raw.progress === 'object' ? raw.progress : {};
   const progress = {};
@@ -181,7 +187,7 @@ function validateAndSanitizeState(raw) {
     schemaVersion: SCHEMA_VERSION,
     revision,
     updatedAt,
-    settings: { sutraId, layoutMode, showZhuyin },
+    settings: { sutraId, layoutMode, showZhuyin, fontFamily },
     progress,
     records
   };
@@ -243,6 +249,11 @@ function renderSutraPaper() {
   clearElement(el.sutraPaper);
   charElements = [];
 
+  const activeFont = VALID_FONTS.has(state.settings.fontFamily)
+    ? state.settings.fontFamily
+    : 'chenyuluoyan';
+  el.sutraPaper.dataset.font = activeFont;
+  if (el.fontSelect) el.fontSelect.value = activeFont;
   el.sutraPaper.classList.toggle('mode-vertical', state.settings.layoutMode === 'vertical');
   el.sutraPaper.classList.toggle('mode-horizontal', state.settings.layoutMode === 'horizontal');
   el.sutraTitleLabel.textContent = currentSutra.title;
@@ -367,18 +378,23 @@ function getNewDeltaText(currentText, isFinal) {
 }
 
 /**
- * 將新增語音字元逐字推進游標（往後窗口縮小為 2 個字元：offset < 2）
+ * 將新增語音字元逐字推進游標：
+ * - 一般單字比對：往後窗口 2 個字元（offset < 2），避免重複字誤跳
+ * - 漏字／誤辨識救援：若單字未命中但接下來連續 2 字皆命中（offset 2..3），允許對齊推進，
+ *   解決「亦無老死盡」等難辨識句段重複口說仍卡住的問題
  */
 function processSpokenChunk(delta) {
   const cleanChunk = normalizeSpeechText(delta);
   if (!cleanChunk) return 0;
 
+  const chars = Array.from(cleanChunk);
   let cursor = getCursor();
   const total = sutraData.playableChars.length;
   let advancedCount = 0;
 
-  for (const spokenChar of Array.from(cleanChunk)) {
+  for (let i = 0; i < chars.length; i++) {
     if (cursor >= total) break;
+    const spokenChar = chars[i];
 
     let matchedOffset = -1;
     for (let offset = 0; offset < MATCH_WINDOW; offset++) {
@@ -390,7 +406,26 @@ function processSpokenChunk(delta) {
       }
     }
 
-    if (matchedOffset !== -1) {
+    // 雙字連續命中救援（僅在單字窗口未命中且尚有下一字時啟用，防止單字誤跳）
+    if (matchedOffset === -1 && i + 1 < chars.length) {
+      const nextSpoken = chars[i + 1];
+      for (let offset = MATCH_WINDOW; offset < PHRASE_RECOVERY_WINDOW; offset++) {
+        const targetIndex = cursor + offset;
+        if (targetIndex + 1 >= total) break;
+        if (
+          isCharMatch(spokenChar, sutraData.playableChars[targetIndex].char) &&
+          isCharMatch(nextSpoken, sutraData.playableChars[targetIndex + 1].char)
+        ) {
+          cursor = targetIndex + 2;
+          i++; // 已消耗 nextSpoken
+          advancedCount += 2;
+          matchedOffset = -2;
+          break;
+        }
+      }
+    }
+
+    if (matchedOffset >= 0) {
       cursor += matchedOffset + 1;
       advancedCount++;
     }
@@ -823,6 +858,17 @@ function bindEvents() {
     renderSutraPaper();
   });
 
+  if (el.fontSelect) {
+    el.fontSelect.addEventListener('change', () => {
+      const nextFont = el.fontSelect.value;
+      if (!VALID_FONTS.has(nextFont)) return;
+      state.settings.fontFamily = nextFont;
+      el.sutraPaper.dataset.font = nextFont;
+      saveState();
+      showToast(`已切換字體：${el.fontSelect.options[el.fontSelect.selectedIndex].textContent}`);
+    });
+  }
+
   el.btnToggleLayout.addEventListener('click', () => {
     state.settings.layoutMode = state.settings.layoutMode === 'vertical' ? 'horizontal' : 'vertical';
     saveState();
@@ -890,7 +936,8 @@ function bindEvents() {
         completedAt: new Date().toISOString(),
         durationSec: lastCompletionDurationSec,
         dedication: el.dedicationInput.value || PRESET_DEDICATION,
-        note: el.noteInput.value
+        note: el.noteInput.value,
+        fontFamily: state.settings.fontFamily
       });
       showToast('已匯出「今日墨跡」紀念長圖');
     } catch (err) {

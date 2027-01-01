@@ -72,7 +72,13 @@ export async function exportInkImage(options) {
     }
   }
 
-  const fontStack = '"ChenYuluoyan", "LXGW WenKai TC", "DFKai-SB", "BiauKai", "Kaiti TC", serif';
+  const fontStacks = {
+    chenyuluoyan: '"ChenYuluoyan", "LXGW WenKai TC", "DFKai-SB", "BiauKai", "Kaiti TC", serif',
+    lxgw: '"LXGW WenKai TC", "DFKai-SB", "BiauKai", "Kaiti TC", serif',
+    kaiti: '"DFKai-SB", "BiauKai", "Kaiti TC", "STKaiti", "LXGW WenKai TC", serif',
+    serif: '"Noto Serif TC", "PMingLiU", "MingLiU", "Songti TC", serif'
+  };
+  const fontStack = fontStacks[options.fontFamily] || fontStacks.chenyuluoyan;
 
   // 1. 宣紙漸層底色
   const bg = ctx.createLinearGradient(0, 0, width, height);

@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@400;700&display=swap" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -31,6 +31,20 @@
         <select id="sutraSelect" class="tool-select" aria-label="選擇經文">
           <option value="heart">心經</option>
           <option value="pumen">普門品偈</option>
+          <option value="diamond">金剛經</option>
+          <option value="mangala">吉祥經</option>
+          <option value="qingjing">清靜經</option>
+          <option value="psalm23">聖經・詩篇</option>
+          <option value="proverbs">聖經・箴言</option>
+          <option value="sermon">聖經・登山寶訓</option>
+        </select>
+
+        <label class="sr-only" for="fontSelect">選擇字體</label>
+        <select id="fontSelect" class="tool-select" aria-label="選擇字體">
+          <option value="chenyuluoyan">辰宇落雁體</option>
+          <option value="lxgw">霞鶩文楷</option>
+          <option value="kaiti">標楷體</option>
+          <option value="serif">思源明體</option>
         </select>
 
         <button id="btnToggleLayout" type="button" class="tool-btn" aria-pressed="true">

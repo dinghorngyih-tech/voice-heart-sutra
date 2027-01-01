@@ -20,7 +20,11 @@
   --wusilan-line: rgba(122, 103, 81, 0.26);
   --border-soft: rgba(122, 103, 81, 0.28);
   --shadow-paper: 0 10px 30px rgba(60, 44, 24, 0.12);
-  --font-calligraphy: "ChenYuluoyan", "LXGW WenKai TC", "DFKai-SB", "BiauKai", "Kaiti TC", serif;
+  --font-chenyuluoyan: "ChenYuluoyan", "LXGW WenKai TC", "DFKai-SB", "BiauKai", "Kaiti TC", serif;
+  --font-lxgw: "LXGW WenKai TC", "DFKai-SB", "BiauKai", "Kaiti TC", serif;
+  --font-kaiti: "DFKai-SB", "BiauKai", "Kaiti TC", "STKaiti", "LXGW WenKai TC", serif;
+  --font-serif: "Noto Serif TC", "PMingLiU", "MingLiU", "Songti TC", serif;
+  --font-calligraphy: var(--font-chenyuluoyan);
   --font-ui: "LXGW WenKai TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
 }
 
@@ -257,6 +261,22 @@ body {
   padding: 28px 26px;
   font-family: var(--font-calligraphy);
   position: relative;
+}
+
+.sutra-paper[data-font="chenyuluoyan"] {
+  font-family: var(--font-chenyuluoyan);
+}
+
+.sutra-paper[data-font="lxgw"] {
+  font-family: var(--font-lxgw);
+}
+
+.sutra-paper[data-font="kaiti"] {
+  font-family: var(--font-kaiti);
+}
+
+.sutra-paper[data-font="serif"] {
+  font-family: var(--font-serif);
 }
 
 /* 直書烏絲欄模式 */
