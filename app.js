@@ -58,6 +58,10 @@ let charElements = [];
 // 語音辨識狀態
 let recognition = null;
 let isListening = false;
+let manualStop = false;
+let autoRestartTimer = null;
+let consecutiveNoSpeech = 0;
+let lastSpeechErrorCode = '';
 let lastInterimText = '';
 let wakeLock = null;
 let sessionStartedAt = null;
@@ -426,6 +430,47 @@ async function releaseWakeLock() {
   wakeLock = null;
 }
 
+const SPEECH_ERROR_MESSAGES = {
+  'not-allowed': {
+    btn: '未取得麥克風權限',
+    detail: '請允許網站使用麥克風權限（或至瀏覽器網址列鎖頭／設定中開啟）後再試。'
+  },
+  'service-not-allowed': {
+    btn: '語音服務被停用',
+    detail: '目前環境未允許語音辨識服務，建議改用獨立開啟的 Chrome／Safari 瀏覽器。'
+  },
+  'audio-capture': {
+    btn: '找不到麥克風',
+    detail: '找不到可用的麥克風裝置，請確認裝置連線或系統隱私權設定。'
+  },
+  network: {
+    btn: '語音服務連線失敗',
+    detail: '無法連線至語音辨識服務。內建預覽器可能不支援 Web Speech API，建議改用 Chrome／Edge／Safari 開啟。'
+  },
+  'language-not-supported': {
+    btn: '不支援繁中語音辨識',
+    detail: '目前瀏覽器不支援 zh-TW 語音辨識，請改用 Chrome／Edge／Safari，或點擊「下一字」手動推進。'
+  },
+  aborted: {
+    btn: '語音連線中斷，點擊重試',
+    detail: '語音辨識已中斷，點擊按鈕即可重新啟動。'
+  }
+};
+
+function clearAutoRestartTimer() {
+  if (autoRestartTimer) {
+    window.clearTimeout(autoRestartTimer);
+    autoRestartTimer = null;
+  }
+}
+
+function describeSpeechError(code) {
+  return SPEECH_ERROR_MESSAGES[code] || {
+    btn: `收音異常（${code}），點擊重試`,
+    detail: `語音辨識發生異常（錯誤碼：${code}），請點擊重試或改用「下一字」手動推進。`
+  };
+}
+
 function setupRecognition() {
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRec) return null;
@@ -438,6 +483,7 @@ function setupRecognition() {
 
   rec.onstart = () => {
     isListening = true;
+    lastSpeechErrorCode = '';
     lastInterimText = '';
     setRecordButtonState('listening', '正在聆聽誦經…（點擊停止）');
     el.transcriptStatus.textContent = '收音中（zh-TW，已啟用增量防重複比對）';
@@ -447,6 +493,7 @@ function setupRecognition() {
   };
 
   rec.onresult = (event) => {
+    consecutiveNoSpeech = 0;
     setRecordButtonState('processing', '辨識對齊中…');
     for (let i = event.resultIndex; i < event.results.length; i++) {
       const result = event.results[i];
@@ -466,16 +513,49 @@ function setupRecognition() {
 
   rec.onerror = (event) => {
     const code = event && event.error ? event.error : 'unknown';
-    setRecordButtonState('error', '收音異常，點擊重試');
-    el.transcriptStatus.textContent = `語音辨識狀態：${code}`;
+
+    // 靜音逾時（no-speech）不屬於嚴重錯誤，避免打斷抄經節奏
+    if (code === 'no-speech' && !manualStop) {
+      lastSpeechErrorCode = 'no-speech';
+      consecutiveNoSpeech++;
+      el.transcriptStatus.textContent = '暫未偵測到聲音，靜候誦唸中…';
+      el.statusSubtitle.textContent = '靜候誦唸中…';
+      return;
+    }
+
+    // 使用者主動停止引發的 aborted 不顯示錯誤紅框
+    if (code === 'aborted' && manualStop) {
+      lastSpeechErrorCode = '';
+      return;
+    }
+
+    const info = describeSpeechError(code);
+    lastSpeechErrorCode = code;
     isListening = false;
     lastInterimText = '';
+    clearAutoRestartTimer();
+    setRecordButtonState('error', info.btn);
+    el.transcriptStatus.textContent = `語音辨識狀態：${code} — ${info.detail}`;
+    el.statusSubtitle.textContent = info.btn;
+    showToast(info.detail);
     releaseWakeLock();
   };
 
   rec.onend = () => {
     isListening = false;
     lastInterimText = '';
+
+    // 靜音逾時且使用者未主動停止時，柔和地自動續聽（最多連續 5 次避免無限重試）
+    if (!manualStop && lastSpeechErrorCode === 'no-speech' && consecutiveNoSpeech <= 5) {
+      clearAutoRestartTimer();
+      autoRestartTimer = window.setTimeout(() => {
+        if (!manualStop) {
+          startRecognitionInstance();
+        }
+      }, 300);
+      return;
+    }
+
     if (el.btnRecord.dataset.state !== 'error') {
       setRecordButtonState('idle', '開始語音引導');
       el.transcriptStatus.textContent = '已停止收音';
@@ -487,36 +567,54 @@ function setupRecognition() {
   return rec;
 }
 
-function toggleRecognition() {
-  audioEngine.ensureContext();
-  if (isListening && recognition) {
-    stopRecognition();
-    return;
-  }
-
-  if (!recognition) {
-    recognition = setupRecognition();
-  }
-  if (!recognition) {
+function startRecognitionInstance() {
+  clearAutoRestartTimer();
+  const rec = setupRecognition();
+  if (!rec) {
     setRecordButtonState('error', '此瀏覽器不支援語音辨識');
+    el.transcriptStatus.textContent = '此瀏覽器不支援 Web Speech API，請改用 Chrome／Edge／Safari。';
     showToast('請改用 Chrome／Edge／Safari，或點擊「下一字」手動推進');
     return;
   }
 
+  recognition = rec;
   try {
-    recognition.start();
-  } catch {
-    setRecordButtonState('error', '無法啟動麥克風，請重試');
+    rec.start();
+  } catch (err) {
+    const msg = err && err.name ? err.name : 'unknown';
+    isListening = false;
+    recognition = null;
+    setRecordButtonState('error', '無法啟動麥克風，點擊重試');
+    el.transcriptStatus.textContent = `麥克風啟動失敗：${msg}。請確認網址列麥克風權限，或改用 Chrome／Safari。`;
+    el.statusSubtitle.textContent = '無法啟動麥克風';
+    showToast('無法啟動麥克風，請確認權限或改用 Chrome／Safari 開啟');
   }
 }
 
+function toggleRecognition() {
+  audioEngine.ensureContext();
+  if (isListening || autoRestartTimer) {
+    manualStop = true;
+    stopRecognition();
+    return;
+  }
+
+  manualStop = false;
+  consecutiveNoSpeech = 0;
+  lastSpeechErrorCode = '';
+  startRecognitionInstance();
+}
+
 function stopRecognition() {
-  if (recognition && isListening) {
+  manualStop = true;
+  clearAutoRestartTimer();
+  if (recognition) {
     try {
       recognition.stop();
     } catch {
-      // 忽略
+      // 忽略已停止的實例
     }
+    recognition = null;
   }
   isListening = false;
   lastInterimText = '';
