@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@400;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@400;700&family=Zhi+Mang+Xing&family=Liu+Jian+Mao+Cao&display=swap" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -37,11 +37,15 @@
           <option value="psalm23">聖經・詩篇</option>
           <option value="proverbs">聖經・箴言</option>
           <option value="sermon">聖經・登山寶訓</option>
+          <option value="ksitigarbha_benefits">地藏經・二十八種利益</option>
+          <option value="ksitigarbha_vow">地藏經・婆羅門女發願</option>
         </select>
 
         <label class="sr-only" for="fontSelect">選擇字體</label>
         <select id="fontSelect" class="tool-select" aria-label="選擇字體">
           <option value="kaiti" selected>標楷體</option>
+          <option value="xingkai">行書（誌芒行書）</option>
+          <option value="caoshu">行草（流江毛草）</option>
           <option value="chenyuluoyan">辰宇落雁體</option>
           <option value="lxgw">霞鶩文楷</option>
           <option value="serif">思源明體</option>
@@ -91,9 +95,11 @@
 
     <!-- 可收合逐字檔面板（預設展開） -->
     <details id="transcriptPanel" class="transcript-panel" open>
-      <summary class="transcript-summary">語音辨識逐字檔（點擊展開／收合）</summary>
+      <summary class="transcript-summary">
+        <span class="transcript-title">語音辨識逐字檔</span>
+        <span id="transcriptStatus" class="transcript-meta">尚未開始收音</span>
+      </summary>
       <div class="transcript-body">
-        <p id="transcriptStatus" class="transcript-meta">尚未開始收音</p>
         <p id="transcriptText" class="transcript-text"></p>
       </div>
     </details>

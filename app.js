@@ -39,7 +39,7 @@ const SCHEMA_VERSION = 2;
 const MAX_IMPORT_BYTES = 1024 * 1024; // 1 MB
 const MATCH_WINDOW = 2; // 往後 2 個字元（offset < 2）
 const PHRASE_RECOVERY_WINDOW = 4; // 連續兩字同時命中時允許微幅向前對齊（offset 2..3）
-const VALID_FONTS = new Set(['chenyuluoyan', 'lxgw', 'kaiti', 'serif']);
+const VALID_FONTS = new Set(['chenyuluoyan', 'lxgw', 'kaiti', 'serif', 'xingkai', 'caoshu']);
 
 const AMBIENT_CYCLE = ['off', 'rain', 'bowl'];
 const AMBIENT_LABELS = {

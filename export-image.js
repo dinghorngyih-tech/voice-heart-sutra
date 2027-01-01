@@ -76,6 +76,8 @@ export async function exportInkImage(options) {
     chenyuluoyan: '"ChenYuluoyan", "LXGW WenKai TC", "DFKai-SB", "BiauKai", "Kaiti TC", serif',
     lxgw: '"LXGW WenKai TC", "DFKai-SB", "BiauKai", "Kaiti TC", serif',
     kaiti: '"DFKai-SB", "BiauKai", "Kaiti TC", "STKaiti", "LXGW WenKai TC", serif',
+    xingkai: '"Zhi Mang Xing", "LXGW WenKai TC", "DFKai-SB", "BiauKai", serif',
+    caoshu: '"Liu Jian Mao Cao", "Zhi Mang Xing", "LXGW WenKai TC", "DFKai-SB", serif',
     serif: '"Noto Serif TC", "PMingLiU", "MingLiU", "Songti TC", serif'
   };
   const fontStack = fontStacks[options.fontFamily] || fontStacks.kaiti;

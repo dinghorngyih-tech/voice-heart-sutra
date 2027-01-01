@@ -29,12 +29,12 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 
 const firebaseConfig = {
-  apiKey: 'YOUR_API_KEY',
-  authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
-  projectId: 'YOUR_PROJECT_ID',
-  storageBucket: 'YOUR_PROJECT_ID.appspot.com',
-  messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-  appId: 'YOUR_APP_ID'
+  apiKey: 'AIzaSyAtwP5r41MtHPjNGYxlLNVBnaMOadq56ZQ',
+  authDomain: 'voice-heart-sutra.firebaseapp.com',
+  projectId: 'voice-heart-sutra',
+  storageBucket: 'voice-heart-sutra.firebasestorage.app',
+  messagingSenderId: '788195963959',
+  appId: '1:788195963959:web:087fdb97077d8b9081fbb2'
 };
 
 let app = null;

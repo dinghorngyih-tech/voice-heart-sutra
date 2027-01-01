@@ -24,6 +24,8 @@
   --font-lxgw: "LXGW WenKai TC", "DFKai-SB", "BiauKai", "Kaiti TC", serif;
   --font-kaiti: "DFKai-SB", "BiauKai", "Kaiti TC", "STKaiti", "LXGW WenKai TC", serif;
   --font-serif: "Noto Serif TC", "PMingLiU", "MingLiU", "Songti TC", serif;
+  --font-xingkai: "Zhi Mang Xing", "LXGW WenKai TC", "DFKai-SB", "BiauKai", serif;
+  --font-caoshu: "Liu Jian Mao Cao", "Zhi Mang Xing", "LXGW WenKai TC", "DFKai-SB", serif;
   --font-calligraphy: var(--font-kaiti);
   --font-ui: "LXGW WenKai TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
 }
@@ -362,6 +364,14 @@ body {
   font-family: var(--font-serif);
 }
 
+.sutra-paper[data-font="xingkai"] {
+  font-family: var(--font-xingkai);
+}
+
+.sutra-paper[data-font="caoshu"] {
+  font-family: var(--font-caoshu);
+}
+
 /* 直書烏絲欄模式 */
 .sutra-paper.mode-vertical {
   writing-mode: vertical-rl;
@@ -471,22 +481,37 @@ body {
 }
 
 .transcript-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   padding: 10px 16px;
   font-size: 13px;
   color: var(--ink-soft);
   cursor: pointer;
   user-select: none;
+  list-style: none;
+}
+
+.transcript-summary::-webkit-details-marker {
+  display: none;
+}
+
+.transcript-title {
+  flex-shrink: 0;
 }
 
 .transcript-body {
-  padding: 0 16px 12px;
+  padding: 8px 16px 12px;
   border-top: 1px dashed var(--border-soft);
 }
 
 .transcript-meta {
-  margin: 8px 0 4px;
+  margin: 0;
   font-size: 12px;
   color: var(--seal-red);
+  text-align: right;
+  word-break: break-word;
 }
 
 .transcript-text {
